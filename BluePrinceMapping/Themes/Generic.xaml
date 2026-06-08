@@ -1,0 +1,118 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:conv="clr-namespace:BluePrinceMapping.Converters"
+    xmlns:local="clr-namespace:BluePrinceMapping.CustomControls">
+    <conv:DoorVisibilityConverter x:Key="DoorVisibilityConverter"/>
+
+    <Style TargetType="{x:Type local:RoomBox}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:RoomBox}">
+
+                    <Grid Background="{TemplateBinding Colour}" Height="90" Width="90">
+                        <TextBlock Foreground="Red" FontSize="10" Text="{Binding Node.Column, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                        <!--ROOM BODY-->
+                        <Border Background="{TemplateBinding Colour}">
+                            <Border.Height>
+                                <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ActualWidth"/>
+                            </Border.Height>
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="LightGray" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Room, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
+                                            <Setter Property="Background">
+                                                <Setter.Value>
+                                                    <ImageBrush ImageSource="/Images/BlankBlueprintSpace.png"/>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Node.IsAccessible, RelativeSource={RelativeSource TemplatedParent}}" Value="true">
+                                            <Setter Property="Background">
+                                                <Setter.Value>
+                                                    <VisualBrush>
+                                                        <VisualBrush.Visual>
+                                                            <Grid Width="90" Height="90">
+                                                                <Image Source="/Images/BlankBlueprintSpace.png" Stretch="Fill"/>
+                                                                <Rectangle Fill="#80F5F5DC"/>
+                                                            </Grid>
+                                                        </VisualBrush.Visual>
+                                                    </VisualBrush>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                        
+                        <!--DOORS-->
+                        <ItemsControl ItemsSource="{Binding Doors, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+
+                                    <Border Background="Black">
+
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Width" Value="90"/>
+                                                <Setter Property="Height" Value="90"/>
+
+                                                <Style.Triggers>
+
+                                                    <DataTrigger Binding="{Binding Direction}" Value="North">
+                                                        <Setter Property="VerticalAlignment" Value="Top"/>
+                                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                        <Setter Property="Width" Value="30"/>
+                                                        <Setter Property="Height" Value="8"/>
+                                                    </DataTrigger>
+
+                                                    <DataTrigger Binding="{Binding Direction}" Value="South">
+                                                        <Setter Property="VerticalAlignment" Value="Bottom"/>
+                                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                        <Setter Property="Width" Value="30"/>
+                                                        <Setter Property="Height" Value="8"/>
+                                                    </DataTrigger>
+
+                                                    <DataTrigger Binding="{Binding Direction}" Value="East">
+                                                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                                        <Setter Property="Width" Value="8"/>
+                                                        <Setter Property="Height" Value="30"/>
+                                                    </DataTrigger>
+
+                                                    <DataTrigger Binding="{Binding Direction}" Value="West">
+                                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                                        <Setter Property="Width" Value="8"/>
+                                                        <Setter Property="Height" Value="30"/>
+                                                    </DataTrigger>
+
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+
+                                    </Border>
+
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                    </Grid>
+
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
