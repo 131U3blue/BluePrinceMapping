@@ -130,5 +130,15 @@ namespace BluePrinceMapping.Models.MapContext
                 new Room { Id = 78, Name = "Furnace", ColourId = 6, BaseDoorDirection = CardinalDirection.South }
                 );
         }
+
+        internal void SaveNodeNotes(Node node)
+        {
+            var nodeInDb = Nodes.Find(node.Day, node.Rank, node.Column);
+            if(nodeInDb is null)
+                Nodes.Add(node);
+
+            else nodeInDb.Notes = node.Notes;
+            SaveChanges();
+        }
     }
 }

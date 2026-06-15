@@ -7,19 +7,37 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics;
 using System.Security.Policy;
 using System.Text;
 using System.Xml.Linq;
 
 namespace BluePrinceMapping.Models
 {
-    public class Map
+    public class Map : INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
+
         [Key]
         public int Day { get; set; }
         public string? Notes { get; set; }
         public int Rank { get; set; } = 1;
-        public virtual ObservableCollection<Node> Nodes { get; set; }
+        private ObservableCollection<Node> _nodes;
+
+
+        public virtual ObservableCollection<Node> Nodes
+        {
+            get => _nodes;
+            set
+            {
+                if (_nodes == value)
+                    return;
+
+                _nodes = value;
+
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Nodes)));
+            }
+        }
         [NotMapped]
         public ObservableCollection<Colour> Colours { get; set; }
         
@@ -29,6 +47,7 @@ namespace BluePrinceMapping.Models
             Day = 1;
             Nodes = new ObservableCollection<Node>();
             Notes = string.Empty;
+            InitializeDefaultNodes();
         }
 
         public Map(int? day = null)
@@ -36,11 +55,12 @@ namespace BluePrinceMapping.Models
             Day = day ?? 1;
             Nodes = new ObservableCollection<Node>();
             Notes = string.Empty;
+            InitializeDefaultNodes();
         }
 
 
         // Call this only when creating a new map
-        public void InitializeDefaultNodes()
+        private void InitializeDefaultNodes()
         {
             Nodes.Clear();
             for (int i = 0; i < 9; i++)
@@ -48,8 +68,13 @@ namespace BluePrinceMapping.Models
                 for (int j = 0; j < 5; j++)
                 {
                     var newNode = new Node(i, j) { Day = this.Day };
-                    if (i == 8 && j == 2) newNode.RoomId = 1;
-                    if (i == 0 && j == 2) newNode.RoomId = 2;
+                    if (i == 8 && j == 2)
+                    {
+                        newNode.RoomId = 1;
+                        newNode.HasBeenEntered = true;
+                    }
+                    if (i == 0 && j == 2)
+                        newNode.RoomId = 2;
                     Nodes.Add(newNode);
                 }
             }
@@ -57,8 +82,15 @@ namespace BluePrinceMapping.Models
 
         public void CalculateNodeAccessibilities()
         {
+            foreach (var node in Nodes)
+            {
+                Debug.WriteLine(
+                    $"{node.Rank},{node.Column} " +
+                    $"Selected={node.IsSelected} " +
+                    $"Room={node.Room?.Name ?? "NULL"}");
+            }
             //Any node that has no Room AND is at least the same as our current max rank or the next rank up
-            foreach(var node in Nodes.Where(n => n.Room is null))
+            foreach (var node in Nodes.Where(n => n.RoomId is null))
             {
                 var adjacentNodes = GetAdjacentNodes(node);
                 node.DoAdjacentNodesGrantAccess(adjacentNodes);

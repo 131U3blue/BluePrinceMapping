@@ -1,5 +1,4 @@
-﻿using BluePrinceMapping.CustomControls;
-using BluePrinceMapping.Models;
+﻿using BluePrinceMapping.Models;
 using BluePrinceMapping.Models.MapContext;
 using BluePrinceMapping.ViewModels;
 using Microsoft.EntityFrameworkCore;
@@ -30,100 +29,88 @@ namespace BluePrinceMapping
         public MainWindow()
         {
             InitializeComponent();
-
-            _viewModel.CurrentMap = _context.Maps
-                .Include(m => m.Nodes)
-                .ThenInclude(n => n.Room)
-                .ThenInclude(r => r.Colour)
-                .OrderByDescending(m => m.Day)
-                .First();
-
-            //Trace.WriteLine("Applied: " + string.Join(", ", _context.Database.GetAppliedMigrations()));
-            //Trace.WriteLine("Pending: " + string.Join(", ", _context.Database.GetPendingMigrations()));
-            //Trace.WriteLine(_context.Database.GetConnectionString());
-
-            if (_viewModel.CurrentMap is null)
-            {
-                _viewModel.CurrentMap = new Map();
-                _viewModel.CurrentMap.InitializeDefaultNodes();
-                _context.Maps.Add(_viewModel.CurrentMap);
-            }
-
-
-            //For some reason I'm getting dupes - for now I'll just Distinct them
-            var distinct = _viewModel.CurrentMap.Nodes.GroupBy(n => new { n.Day, n.Column, n.Rank } ).Select(g => g.First()).ToList();
-            var nodes = _viewModel.CurrentMap.Nodes; // ObservableCollection<Node>
-            nodes.Clear();
-            foreach (var n in distinct)
-                nodes.Add(n);
-
-            //Assign starting rooms to relevant nodes
-            var roomDict = _context.Rooms.ToDictionary(r => r.Id);
-            foreach (var node in _viewModel.CurrentMap.Nodes)
-                if (node.RoomId.HasValue && roomDict.TryGetValue(node.RoomId.Value, out var room))
-                    node.Room = room;
-
-            LogMapBuilding();
-
-            _viewModel.CurrentMap.CalculateNodeAccessibilities();
-
-            _viewModel.AvailableRooms = new ObservableCollection<Room>(_context.Rooms.Include(r => r.Colour).OrderBy(r => r.Colour.Id).ThenBy(r => r.Name).ToList());
-            foreach (var room in _viewModel.AvailableRooms)
-            {
-                Trace.WriteLine(
-                    $"{room.Name} ColourId={room.ColourId} Colour={(room.Colour?.Name ?? "NULL")}");
-            }
+            _viewModel.InitialiseContext(_context);
+            
             DataContext = _viewModel;
-            _context.SaveChanges();
-        }
-
-        private void LogMapBuilding()
-        {
-            Trace.WriteLine($"Nodes.Count = {_viewModel.CurrentMap.Nodes.Count}");
-            for (int i = 0; i < _viewModel.CurrentMap.Nodes.Count; i++)
-            {
-                var n = _viewModel.CurrentMap.Nodes[i];
-                Trace.WriteLine($"#{i} Node.Id=({n.Rank}:{n.Column}) RoomId={n.RoomId} RoomName={n.Room?.Name}");
-            }
-            Trace.WriteLine("Distinct RoomIds: " + string.Join(", ",
-                _viewModel.CurrentMap.Nodes.Select(n => n.RoomId).Where(id => id.HasValue).Select(id => id!.Value).Distinct()));
+            ApplyDoors();
         }
 
         protected void MapNode_Clicked(object sender, MouseButtonEventArgs e)
         {
-            if(sender is RoomBox roomBox && roomBox.Node is not null)
+            if(sender is Border border && border.DataContext is Node node)
             {
-                var node = roomBox.Node;
+                if(node != _viewModel.SelectedNode)
+                    comboRoomSelection.SelectedIndex = -1;
+
                 _viewModel.SelectedNode = node;
-                if (node.IsAccessible && node.Room is null)
-                {
-                    //Show options for adding a room
-                    newRoomForm.Visibility = Visibility.Visible;
-                    existingRoomForm.Visibility = Visibility.Collapsed;
-                }
-
-                //Show notes/details for the node
-
-                if(node.Room is not null)
-                {
-                    //If Room exists, show Room notes/details
-                    newRoomForm.Visibility = Visibility.Collapsed;
-                    existingRoomForm.Visibility = Visibility.Visible;
-                }
             }
         }
 
-        protected void Node_SaveChanges(object sender, EventArgs e)
+        protected void CreateRoom_Clicked(object sender, EventArgs e)
         {
+            _viewModel.PlaceRoom();
+            _context.SaveChanges();
+        }
 
+        protected void SaveNodeNotes_Clicked(object sender, EventArgs e)
+        {
+            var notes = txtNodeNotes.Text;
+            if (_viewModel.SelectedNode is null)
+                return;
+
+            foreach (var entry in _context.ChangeTracker.Entries())
+                Debug.WriteLine($"{entry.Entity.GetType().Name}: {entry.State}");
+
+            _viewModel.SelectedNode.Notes = notes;
+            _context.SaveNodeNotes(_viewModel.SelectedNode);
         }
 
         protected void comboRoomSelection_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (sender is ComboBox comboBox && comboBox.SelectedItem is Room selectedRoom)
             {
-                _viewModel.SelectedRoom = selectedRoom;                
+                _viewModel.SelectedRoom = selectedRoom;
             }
+            else
+            {
+                _viewModel.SelectedRoom = null;
+            }
+            ApplyDoors();
+        }
+
+        protected void RotationButton_Clicked(object sender, MouseButtonEventArgs e)
+        {
+            if(sender is Grid rotationButton)
+            {
+                var direction = rotationButton.Tag.ToString();
+                if (string.IsNullOrWhiteSpace(direction))
+                    return;
+                Models.Rotation rotation = _viewModel.Rotation;
+                switch (direction)
+                {
+                    case "Right":
+                        rotation = Models.Rotation.Degrees90;
+                        break;
+
+                    case "Left":
+                        rotation = Models.Rotation.Degrees270;
+                        break;
+
+                    default:
+                        return;
+                }
+
+                _viewModel.RotateExampleRoom(rotation);
+                ApplyDoors();
+            }
+        }
+
+        private void ApplyDoors()
+        {
+            NorthDoor.Visibility = _viewModel.Orientation.HasFlag(CardinalDirection.North) ? Visibility.Visible : Visibility.Collapsed;
+            EastDoor.Visibility = _viewModel.Orientation.HasFlag(CardinalDirection.East) ? Visibility.Visible : Visibility.Collapsed;
+            SouthDoor.Visibility = _viewModel.Orientation.HasFlag(CardinalDirection.South) ? Visibility.Visible : Visibility.Collapsed;
+            WestDoor.Visibility = _viewModel.Orientation.HasFlag(CardinalDirection.West) ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 }

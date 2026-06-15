@@ -5,12 +5,16 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:BluePrinceMapping"
         xmlns:diag="clr-namespace:System.Diagnostics;assembly=WindowsBase"
+        xmlns:converter="clr-namespace:BluePrinceMapping.Converters"
         xmlns:roomBox="clr-namespace:BluePrinceMapping.CustomControls"
         mc:Ignorable="d"
-        Title="MainWindow" SizeToContent="WidthAndHeight" MinWidth="960" MinHeight="540">
+        Title="MainWindow" WindowStartupLocation="CenterScreen" MinWidth="960" MinHeight="540">
     <Window.Resources>
         <CollectionViewSource x:Key="mapViewSource"/>
         <CollectionViewSource x:Key="mapNodesViewSource" Source="{Binding Nodes, Source={StaticResource mapViewSource}}" />
+        <converter:HasFlagConverter x:Key="HasFlagConverter"/>
+        <converter:IsNullConverter x:Key="IsNullConverter"/>
+        <converter:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </Window.Resources>
     <Grid>
         <Grid.Background>
@@ -79,13 +83,113 @@
                                                     </Setter.Value>
                                                 </Setter>
                                             </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsSelected, diag:PresentationTraceSources.TraceLevel=High}" Value="True">
+                                                <Setter Property="Background">
+                                                    <Setter.Value>
+                                                        <VisualBrush>
+                                                            <VisualBrush.Visual>
+                                                                <Grid Width="90" Height="90">
+                                                                    <Image Source="/Images/BlankBlueprintSpace.png" Stretch="Fill"/>
+                                                                    <Rectangle Fill="#6000FFFF"/>
+                                                                </Grid>
+                                                            </VisualBrush.Visual>
+                                                        </VisualBrush>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-
-                                <TextBlock Foreground="{Binding Room.Colour.Brush}" TextWrapping="Wrap" FontWeight="Bold" TextAlignment="Center" Text="{Binding Room.Name}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="8*" />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition Height="8*"/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <Grid Grid.Row="1" x:Name="WestDoorMapNode">
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Hidden"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualDoorDirection, Converter={StaticResource HasFlagConverter}, ConverterParameter=West}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Rectangle Height="20" Width="8" Fill="Gray"/>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid Grid.Column="1">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition Height="8*"/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <Grid Grid.Row="0" x:Name="NorthDoorMapNode">
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Hidden"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualDoorDirection, Converter={StaticResource HasFlagConverter}, ConverterParameter=North}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Rectangle Height="8" Width="20" Fill="Gray"/>
+                                            </Grid>
+                                            <Grid Grid.Row="1" x:Name="CentralTextAreaMapNode">
+                                                <TextBlock Foreground="{Binding Room.Colour.Brush}" TextWrapping="Wrap" FontWeight="Bold" TextAlignment="Center" Text="{Binding Room.Name}" 
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <Grid Grid.Row="2" x:Name="SouthDoorMapNode">
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Hidden"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualDoorDirection, Converter={StaticResource HasFlagConverter}, ConverterParameter=South}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Rectangle Height="8" Width="20" Fill="Gray"/>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid Grid.Column="2">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition Height="8*"/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <Grid Grid.Row="1" x:Name="EastDoorMapNode">
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Hidden"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualDoorDirection, Converter={StaticResource HasFlagConverter}, ConverterParameter=East}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Rectangle Height="20" Width="8" Fill="Gray"/>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -101,7 +205,7 @@
                     </Grid.RowDefinitions>
 
                     <!--Node Information-->
-                    <Grid Grid.Row="0" Margin="5">
+                    <Grid Grid.Row="0" Margin="5" >
                         <Grid.RowDefinitions>
                             <RowDefinition MinHeight="45px" />
                             <RowDefinition Height="6*" />
@@ -127,18 +231,16 @@
                         
                         <!--Node Notes-->
                         <Grid Grid.Row="1">
-                            <RichTextBox>
-                                
-                            </RichTextBox>
+                            <TextBox x:Name="txtNodeNotes" Text="{Binding SelectedNode.Notes}" />
                         </Grid>
 
                         <Grid Grid.Row="2">
-                            <Button x:Name="SaveNodeChanges" Content="Save Changes" Click="Node_SaveChanges" />
+                            <Button x:Name="SaveNodeChanges" Content="Save Changes" Click="SaveNodeNotes_Clicked" />
                         </Grid>
                     </Grid>
                     
                     <!--Room Information-->
-                    <Grid x:Name="roomForm" Grid.Row="1" Margin="5" Visibility="Visible">
+                    <Grid x:Name="roomForm" Grid.Row="1" Margin="5">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition MinHeight="45px" />
@@ -172,7 +274,7 @@
                             </Grid>
 
                             <!--New Room Form (shown if Room is null)-->
-                            <Grid x:Name="newRoomForm" Grid.Row="1" Visibility="Visible">
+                            <Grid x:Name="newRoomForm" Grid.Row="1" Visibility="{Binding ShowNewRoomForm, diag:PresentationTraceSources.TraceLevel=High, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition />
@@ -180,35 +282,10 @@
                                         <RowDefinition Height="25px" />
                                     </Grid.RowDefinitions>
                                     <Grid Grid.Row="0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition />
-                                            <ColumnDefinition Width="3*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border x:Name="ExampleNode">
-                                            <Border.Background>
-                                                <Binding Path="SelectedRoom.Colour.Brush"/>
-                                            </Border.Background>
-                                            <Border.Width>
-                                                <Binding ElementName="ExampleNode" Path="ActualHeight"/>
-                                            </Border.Width>
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding SelectedRoom}" Value="{x:Null}">
-                                                            <Setter Property="Background">
-                                                                <Setter.Value>
-                                                                    <ImageBrush ImageSource="/Images/BlankBlueprintSpace.png"/>
-                                                                </Setter.Value>
-                                                            </Setter>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                    <Setter Property="Background" Value="{Binding SelectedRoom.Colour.Brush}"/>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                        <ComboBox Grid.Column="1" x:Name="comboRoomSelection" IsEditable="True" Focusable="False" Text="Select a Room" Foreground="Gray" FontSize="30" HorizontalContentAlignment="Center" SelectionChanged="comboRoomSelection_SelectionChanged"
-                                                      ItemsSource="{Binding AvailableRooms, diag:PresentationTraceSources.TraceLevel=High}">
-                                            <ComboBox.ItemTemplate>
+                                        <ComboBox x:Name="comboRoomSelection" IsEditable="True" Focusable="False" Text="Select a Room" Foreground="Gray" FontSize="30" 
+                                                  HorizontalContentAlignment="Center" SelectionChanged="comboRoomSelection_SelectionChanged" 
+                                                  ItemsSource="{Binding AvailableRooms, diag:PresentationTraceSources.TraceLevel=High}">
+                                            <ComboBox.ItemTemplate >
                                                 <DataTemplate>
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
@@ -224,14 +301,113 @@
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
                                     </Grid>
+                                    <Grid Grid.Row="1" Margin="2 2 2 20">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*"/>
+                                                <ColumnDefinition Width="1*"/>
+                                                <ColumnDefinition Width="2*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid x:Name="gridLeftArrow" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Right" PreviewMouseUp="RotationButton_Clicked" Tag="Left">
+                                                <Viewbox MaxHeight="70" MaxWidth="70">
+                                                    <Polygon x:Name="LeftArrow" Points="40,0 40,50 0,25" Fill="White" Stroke="{Binding SelectedRoom.Colour.Brush}" StrokeThickness="6" HorizontalAlignment="Right"/>
+                                                </Viewbox>
+                                            </Grid>
+                                            <Grid Grid.Column="1">
+                                                <Border x:Name="ExampleNode"  BorderThickness="8" >
+                                                    <Border.BorderBrush>
+                                                        <Binding Path="SelectedRoom.Colour.Brush"/>
+                                                    </Border.BorderBrush>
+                                                    <Border.Width>
+                                                        <Binding ElementName="ExampleNode" Path="ActualHeight"/>
+                                                    </Border.Width>
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding SelectedRoom}" Value="{x:Null}">
+                                                                    <Setter Property="Background">
+                                                                        <Setter.Value>
+                                                                            <ImageBrush ImageSource="/Images/BlankBlueprintSpace.png"/>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                            <Setter Property="BorderBrush" Value="{Binding SelectedRoom.Colour.Brush}"/>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition />
+                                                            <ColumnDefinition Width="8*"/>
+                                                            <ColumnDefinition />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid Grid.Column="0">
+                                                            <Grid>
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition />
+                                                                    <RowDefinition Height="8*"/>
+                                                                    <RowDefinition />
+                                                                </Grid.RowDefinitions>
+                                                                <Grid Grid.Row="0" x:Name="TopLeftCorner"/>
+                                                                <Grid Grid.Row="1" x:Name="WestDoor">
+                                                                    <Rectangle Height="20" Width="8" Fill="Gray"/>
+                                                                </Grid>
+                                                                <Grid Grid.Row="2" x:Name="BottomLeftCorner"/>
+                                                            </Grid>
+                                                        </Grid>
+                                                        <Grid Grid.Column="1">
+                                                            <Grid>
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition />
+                                                                    <RowDefinition Height="8*"/>
+                                                                    <RowDefinition />
+                                                                </Grid.RowDefinitions>
+                                                                <Grid Grid.Row="0" x:Name="NorthDoor">
+                                                                    <Rectangle Width="20" Height="8" Fill="Gray"/>
+                                                                </Grid>
+                                                                <Grid Grid.Row="1" x:Name="CentralTextArea">
+                                                                    <Viewbox>
+                                                                        <TextBlock Text="{Binding SelectedRoom.Name}" TextWrapping="Wrap" FontStretch="Expanded" FontSize="20" FontWeight="Bold" TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{Binding SelectedRoom.Colour.Brush}"/>
+                                                                    </Viewbox>
+                                                                </Grid>
+                                                                <Grid Grid.Row="2" x:Name="SouthDoor">
+                                                                    <Rectangle Width="20" Height="8" Fill="Gray"/>
+                                                                </Grid>
+                                                            </Grid>
+                                                        </Grid>
+                                                        <Grid Grid.Column="2">
+                                                            <Grid>
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition />
+                                                                    <RowDefinition Height="8*"/>
+                                                                    <RowDefinition />
+                                                                </Grid.RowDefinitions>
+                                                                <Grid Grid.Row="0" x:Name="TopRightCorner"/>
+                                                                <Grid Grid.Row="1" x:Name="EastDoor">
+                                                                    <Rectangle Height="20" Width="8" Fill="Gray"/>
+                                                                </Grid>
+                                                                <Grid Grid.Row="2" x:Name="BottomRightCorner"/>
+                                                            </Grid>
+                                                        </Grid>
+
+                                                    </Grid>
+                                                </Border>
+                                            </Grid>
+                                            <Grid x:Name="gridRightArrow" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" PreviewMouseUp="RotationButton_Clicked" Tag="Right" >
+                                                <Viewbox MaxHeight="70" MaxWidth="70">
+                                                    <Polygon x:Name="RightArrow" Points="0,0 0,50 40,25" Stroke="{Binding SelectedRoom.Colour.Brush}" StrokeThickness="6" HorizontalAlignment="Left"/>
+                                                </Viewbox>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+
                                     <Grid Grid.Row="2">
-                                        <Button x:Name="CreateRoom" Content="Create Room" Click="Node_SaveChanges" />
+                                        <Button x:Name="CreateRoom" Content="Create Room" Click="CreateRoom_Clicked" />
                                     </Grid>
                                 </Grid>
                             </Grid>
-
                             <!--Existing Room (shown if Room is not null)-->
-                            <Grid x:Name="existingRoomForm" Grid.Row="1" Visibility="Collapsed">
+                            <Grid x:Name="existingRoomForm" Grid.Row="1" Visibility="{Binding ShowExistingRoomForm, diag:PresentationTraceSources.TraceLevel=High, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition />
@@ -245,7 +421,7 @@
                                     </Grid>
 
                                     <Grid Grid.Row="1">
-                                        <Button x:Name="SaveRoomChanges" Content="Save Changes" Click="Node_SaveChanges" />
+                                        <Button x:Name="SaveRoomChanges" Content="Save Changes" Click="CreateRoom_Clicked" />
                                     </Grid>
                                 </Grid>
                             </Grid>                            
